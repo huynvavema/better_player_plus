@@ -271,7 +271,11 @@ class BetterPlayerController {
     }
 
     ///Process data source
-    await _setupDataSource(betterPlayerDataSource);
+    try {
+      await _setupDataSource(betterPlayerDataSource);
+    } catch (e) {
+      print(e);
+    }
     setTrack(BetterPlayerAsmsTrack.defaultTrack());
   }
 
