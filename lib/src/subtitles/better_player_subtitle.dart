@@ -1,6 +1,19 @@
 import 'package:better_player_plus/src/core/better_player_utils.dart';
 
 class BetterPlayerSubtitle {
+  static const String timerSeparator = ' --> ';
+  final int? index;
+  final Duration? start;
+  final Duration? end;
+  final List<String>? texts;
+
+  BetterPlayerSubtitle._({
+    this.index,
+    this.start,
+    this.end,
+    this.texts,
+  });
+
   factory BetterPlayerSubtitle(String value, bool isWebVTT) {
     try {
       final scanner = value.split('\n');
@@ -12,17 +25,10 @@ class BetterPlayerSubtitle {
       }
       return BetterPlayerSubtitle._();
     } on Exception catch (_) {
-      BetterPlayerUtils.log('Failed to parse subtitle line: $value');
+      BetterPlayerUtils.log("Failed to parse subtitle line: $value");
       return BetterPlayerSubtitle._();
     }
   }
-
-  BetterPlayerSubtitle._({this.index, this.start, this.end, this.texts});
-  static const String timerSeparator = ' --> ';
-  final int? index;
-  final Duration? start;
-  final Duration? end;
-  final List<String>? texts;
 
   static BetterPlayerSubtitle _handle2LinesSubtitles(List<String> scanner) {
     try {
@@ -31,14 +37,20 @@ class BetterPlayerSubtitle {
       final end = _stringToDuration(timeSplit[1]);
       final texts = scanner.sublist(1, scanner.length);
 
-      return BetterPlayerSubtitle._(index: -1, start: start, end: end, texts: texts);
+      return BetterPlayerSubtitle._(
+        index: -1,
+        start: start,
+        end: end,
+        texts: texts,
+      );
     } on Exception catch (_) {
-      BetterPlayerUtils.log('Failed to parse subtitle line: $scanner');
+      BetterPlayerUtils.log("Failed to parse subtitle line: $scanner");
       return BetterPlayerSubtitle._();
     }
   }
 
-  static BetterPlayerSubtitle _handle3LinesAndMoreSubtitles(List<String> scanner, bool isWebVTT) {
+  static BetterPlayerSubtitle _handle3LinesAndMoreSubtitles(
+      List<String> scanner, bool isWebVTT) {
     try {
       int? index = -1;
       List<String> timeSplit = [];
@@ -55,16 +67,17 @@ class BetterPlayerSubtitle {
       final start = _stringToDuration(timeSplit[0]);
       final end = _stringToDuration(timeSplit[1]);
       final texts = scanner.sublist(firstLineOfText, scanner.length);
-      return BetterPlayerSubtitle._(index: index, start: start, end: end, texts: texts);
+      return BetterPlayerSubtitle._(
+          index: index, start: start, end: end, texts: texts);
     } on Exception catch (_) {
-      BetterPlayerUtils.log('Failed to parse subtitle line: $scanner');
+      BetterPlayerUtils.log("Failed to parse subtitle line: $scanner");
       return BetterPlayerSubtitle._();
     }
   }
 
   static Duration _stringToDuration(String value) {
     try {
-      final valueSplit = value.split(' ');
+      final valueSplit = value.split(" ");
       String componentValue;
 
       if (valueSplit.length > 1) {
@@ -76,7 +89,7 @@ class BetterPlayerSubtitle {
       final component = componentValue.split(':');
       // Interpret a missing hour component to mean 00 hours
       if (component.length == 2) {
-        component.insert(0, '00');
+        component.insert(0, "00");
       } else if (component.length != 3) {
         return const Duration();
       }
@@ -95,11 +108,13 @@ class BetterPlayerSubtitle {
       );
       return result;
     } on Exception catch (_) {
-      BetterPlayerUtils.log('Failed to process value: $value');
+      BetterPlayerUtils.log("Failed to process value: $value");
       return const Duration();
     }
   }
 
   @override
-  String toString() => 'BetterPlayerSubtitle{index: $index, start: $start, end: $end, texts: $texts}';
+  String toString() {
+    return 'BetterPlayerSubtitle{index: $index, start: $start, end: $end, texts: $texts}';
+  }
 }
