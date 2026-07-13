@@ -3,6 +3,7 @@ package uz.shs.better_player_plus
 import android.net.Uri
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.okhttp.OkHttpDataSource
 
 internal object DataSourceUtils {
     private const val USER_AGENT = "User-Agent"
@@ -25,17 +26,14 @@ internal object DataSourceUtils {
         userAgent: String?,
         headers: Map<String, String>?
     ): DataSource.Factory {
-        val dataSourceFactory: DataSource.Factory = DefaultHttpDataSource.Factory()
+        val dataSourceFactory: DataSource.Factory = OkHttpDataSource.Factory(UnsafeOkHttpClient.getUnsafeOkHttpClient())
             .setUserAgent(userAgent)
-            .setAllowCrossProtocolRedirects(true)
-            .setConnectTimeoutMs(DefaultHttpDataSource.DEFAULT_CONNECT_TIMEOUT_MILLIS)
-            .setReadTimeoutMs(DefaultHttpDataSource.DEFAULT_READ_TIMEOUT_MILLIS)
         if (headers != null) {
             val notNullHeaders = mutableMapOf<String, String>()
             headers.forEach { entry ->
                 notNullHeaders[entry.key] = entry.value
             }
-            (dataSourceFactory as DefaultHttpDataSource.Factory).setDefaultRequestProperties(
+            (dataSourceFactory as OkHttpDataSource.Factory).setDefaultRequestProperties(
                 notNullHeaders
             )
         }
