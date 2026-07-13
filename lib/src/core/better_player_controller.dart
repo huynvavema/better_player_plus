@@ -526,10 +526,7 @@ class BetterPlayerController {
         }
         break;
 
-      default:
-        throw UnimplementedError(
-            "${betterPlayerDataSource.type} is not implemented");
-    }
+      }
     await _initializeVideo();
   }
 
